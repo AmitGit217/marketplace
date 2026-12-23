@@ -20,6 +20,7 @@ import type {
 
 import { vehiclesApi } from "@/api/vehicles";
 import { cloudinaryApi } from "@/api/cloudinary";
+import { toaster } from "@/components/ui/toaster";
 
 interface VehicleFormProps {
   mode: "create" | "edit";
@@ -141,13 +142,29 @@ export default function VehicleForm({
       let imageUrl = form.image;
 
       if (form.imageFile) {
-        const uploaded =
-          await cloudinaryApi.uploadImage(
-            form.imageFile
-          );
+        try {
+          const uploaded =
+            await cloudinaryApi.uploadImage(
+              form.imageFile
+            );
 
-        if (uploaded) {
           imageUrl = uploaded.secure_url;
+        } catch (uploadError) {
+          const message =
+            uploadError instanceof Error &&
+            uploadError.message
+              ? uploadError.message
+              : "The vehicle image could not be uploaded.";
+
+          toaster.create({
+            type: "error",
+            title: "Image upload failed",
+            description: message,
+            closable: true,
+          });
+
+          setError(message);
+          return;
         }
       }
 
@@ -196,11 +213,24 @@ export default function VehicleForm({
         err
       );
 
-      setError(
-        mode === "create"
-          ? "Could not create the vehicle."
-          : "Could not update the vehicle."
-      );
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : mode === "create"
+            ? "Could not create the vehicle."
+            : "Could not update the vehicle.";
+
+      toaster.create({
+        type: "error",
+        title:
+          mode === "create"
+            ? "Could not create the vehicle"
+            : "Could not update the vehicle",
+        description: message,
+        closable: true,
+      });
+
+      setError(message);
     } finally {
       setIsSaving(false);
     }

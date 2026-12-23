@@ -7,6 +7,9 @@ export interface CloudinaryUploadResponse {
   bytes: number;
 }
 
+export const CLOUDINARY_CONFIG_ERROR =
+  "Image upload is not configured. Set VITE_CLOUDINARY_CLOUD_NAME and VITE_CLOUDINARY_UPLOAD_PRESET before uploading a vehicle image.";
+
 export function isCloudinaryConfigured(): boolean {
   const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
   const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
@@ -17,7 +20,7 @@ export function isCloudinaryConfigured(): boolean {
 export const cloudinaryApi = {
   uploadImage: async (
     file: File
-  ): Promise<CloudinaryUploadResponse | null> => {
+  ): Promise<CloudinaryUploadResponse> => {
     const cloudName =
       import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
 
@@ -25,7 +28,7 @@ export const cloudinaryApi = {
       import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 
     if (!cloudName || !uploadPreset) {
-      return null;
+      throw new Error(CLOUDINARY_CONFIG_ERROR);
     }
 
     const formData = new FormData();

@@ -32,6 +32,7 @@ export class UsersController {
   }
 
   @Post()
+  @UseGuards(AdminRoleGuard)
   createUser(
     @Body() data: CreateUserDto,
     @CurrentUser() actor: { role?: string },

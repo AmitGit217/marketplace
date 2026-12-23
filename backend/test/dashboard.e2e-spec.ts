@@ -56,11 +56,20 @@ describe("Dashboard (e2e)", () => {
     );
 
     expect(res.body.data).toBeDefined();
+    expect(res.body.data.inventory).toBeDefined();
+    expect(res.body.data.recent).toBeDefined();
 
-    expect(typeof res.body.data.totalVehicles).toBe("number");
-    expect(typeof res.body.data.availableVehicles).toBe("number");
-    expect(typeof res.body.data.soldVehicles).toBe("number");
-    expect(typeof res.body.data.monthlySales).toBe("number");
-    expect(typeof res.body.data.monthlyRevenue).toBe("number");
+    expect(typeof res.body.data.inventory.totalVehicles).toBe(
+      "number",
+    );
+    expect(typeof res.body.data.inventory.availableVehicles).toBe(
+      "number",
+    );
+    expect(typeof res.body.data.inventory.soldVehicles).toBe(
+      "number",
+    );
+    expect(typeof res.body.data.recent.sales).toBe("number");
+    expect(typeof res.body.data.recent.revenue).toBe("number");
+    expect(Array.isArray(res.body.data.yearly)).toBe(true);
   });
 });

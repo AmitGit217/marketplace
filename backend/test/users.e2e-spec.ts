@@ -17,7 +17,9 @@ import { AppModule } from "../src/app.module";
 describe("Users (e2e)", () => {
   let app: INestApplication;
   let adminToken: string;
+  let sellerToken: string;
   let userId: number;
+  let sellerId: number;
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -50,29 +52,85 @@ describe("Users (e2e)", () => {
 
     adminToken = login.body.token;
 
-    // Create a user through the auth endpoint
     const unique = Date.now();
+    const sellerEmail = `seller${unique}@example.com`;
+    const sellerPassword = "Password123!";
+
+    const seller = await request(app.getHttpServer())
+      .post("/users")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        name: "Seller User",
+        email: sellerEmail,
+        password: sellerPassword,
+        role: "user",
+      })
+      .expect(201);
+
+    sellerId = seller.body.id;
+
+    const sellerLogin = await request(app.getHttpServer())
+      .post("/auth/login")
+      .send({
+        email: sellerEmail,
+        password: sellerPassword,
+      })
+      .expect(200);
+
+    sellerToken = sellerLogin.body.token;
 
     const res = await request(app.getHttpServer())
-      .post("/auth/register")
+      .post("/users")
+      .set("Authorization", `Bearer ${adminToken}`)
       .send({
         name: "Test User",
         email: `user${unique}@example.com`,
         password: "Password123!",
+        role: "user",
       })
       .expect(201);
 
-    userId = res.body.user.id;
+    userId = res.body.id;
 
     expect(userId).toBeDefined();
-    expect(res.body.user.email).toBe(
+    expect(res.body.email).toBe(
       `user${unique}@example.com`,
     );
-    expect(res.body.token).toBeDefined();
+    expect(res.body.password).toBeUndefined();
   });
 
   afterAll(async () => {
+    if (sellerId) {
+      await request(app.getHttpServer())
+        .delete(`/users/${sellerId}`)
+        .set("Authorization", `Bearer ${adminToken}`);
+    }
+
     await app.close();
+  });
+
+  it("rejects unauthenticated user creation", async () => {
+    await request(app.getHttpServer())
+      .post("/users")
+      .send({
+        name: "Intruder",
+        email: `intruder-${Date.now()}@example.com`,
+        password: "Password123!",
+      })
+      .expect(401);
+  });
+
+  it("rejects user creation by a non-admin", async () => {
+    await request(app.getHttpServer())
+      .post("/users")
+      .set("Authorization", `Bearer ${sellerToken}`)
+      .send({
+        name: "Staff Account",
+        email: `staff-${Date.now()}@example.com`,
+        password: "Password123!",
+        role: "user",
+      })
+      .expect(403);
   });
 
   it("get users", async () => {
