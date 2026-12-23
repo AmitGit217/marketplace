@@ -36,7 +36,7 @@ This application solves these problems through a centralized management system.
 
 ## Authentication
 
-* User registration
+* Admin-created staff accounts
 * Secure login with JWT
 * Role-based authorization
 * Protected routes

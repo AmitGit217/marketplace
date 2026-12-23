@@ -1,14 +1,10 @@
-import {
-  ConflictException,
-  Injectable,
-  UnauthorizedException,
-} from "@nestjs/common";
+import { Injectable, UnauthorizedException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import * as bcrypt from "bcrypt";
 
 import { PrismaService } from "../../../prisma/prisma";
 import { User } from "../../../generated/prisma/client";
-import { LoginDto, RegisterDto } from "./dto";
+import { LoginDto } from "./dto";
 
 @Injectable()
 export class AuthService {
@@ -16,34 +12,6 @@ export class AuthService {
     private readonly prismaService: PrismaService,
     private readonly jwtService: JwtService,
   ) {}
-
-  async registerUser(data: RegisterDto) {
-    this.assertJwtSecret();
-
-    const existingUser = await this.prismaService.user.findUnique({
-      where: { email: data.email },
-    });
-
-    if (existingUser) {
-      throw new ConflictException("Email already exists");
-    }
-
-    const user = await this.prismaService.user.create({
-      data: {
-        name: data.name,
-        email: data.email,
-        password: await this.hashPassword(data.password),
-        role: "user",
-      },
-    });
-
-    const { password: _, ...userWithoutPassword } = user;
-
-    return {
-      user: userWithoutPassword,
-      token: this.createToken(user),
-    };
-  }
 
   async loginUser(data: LoginDto) {
     this.assertJwtSecret();
@@ -71,10 +39,6 @@ export class AuthService {
       user: userWithoutPassword,
       token: this.createToken(user),
     };
-  }
-
-  private async hashPassword(password: string): Promise<string> {
-    return bcrypt.hash(password, 10);
   }
 
   private assertJwtSecret(): void {

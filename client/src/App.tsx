@@ -10,6 +10,7 @@ import { LuArrowLeft } from "react-icons/lu";
 
 import Navbar from "./components/ui/navbar";
 import ScrollToTopButton from "./components/ui/ScrollToTopButton";
+import { Toaster } from "./components/ui/toaster";
 
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
@@ -142,6 +143,7 @@ function App() {
       </Routes>
 
       <ScrollToTopButton />
+      <Toaster />
     </>
   );
 }

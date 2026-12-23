@@ -9,8 +9,9 @@ import { AppModule } from "../src/app.module";
 describe("Auth (e2e)", () => {
   let app: INestApplication;
   let token: string;
+  let adminPassword: string;
 
-  const user = {
+  const publicUser = {
     name: "Test User",
     email: `test-${randomUUID()}@example.com`,
     password: "Password123!",
@@ -31,37 +32,42 @@ describe("Auth (e2e)", () => {
     );
 
     await app.init();
+
+    const seededPassword = process.env.SEED_ADMIN_PASSWORD;
+    if (!seededPassword) {
+      throw new Error("SEED_ADMIN_PASSWORD is not set");
+    }
+
+    adminPassword = seededPassword;
   });
 
   afterAll(async () => {
     await app.close();
   });
 
-  it("register", async () => {
+  it("rejects public registration", async () => {
     const res = await request(app.getHttpServer())
       .post("/auth/register")
-      .send(user)
-      .expect(201);
+      .send(publicUser)
+      .expect(403);
 
-    expect(res.body.user).toBeDefined();
-    expect(res.body.user.email).toBe(user.email);
-    expect(res.body.token).toBeDefined();
-
-    token = res.body.token;
+    expect(res.body.message).toMatch(/registration is disabled/i);
   });
 
   it("login", async () => {
     const res = await request(app.getHttpServer())
       .post("/auth/login")
       .send({
-        email: user.email,
-        password: user.password,
+        email: "admin@example.com",
+        password: adminPassword,
       })
       .expect(200);
 
     expect(res.body.user).toBeDefined();
-    expect(res.body.user.email).toBe(user.email);
+    expect(res.body.user.email).toBe("admin@example.com");
     expect(res.body.token).toBeDefined();
+
+    token = res.body.token;
   });
 
   it("me", async () => {
@@ -70,6 +76,6 @@ describe("Auth (e2e)", () => {
       .set("Authorization", `Bearer ${token}`)
       .expect(200);
 
-    expect(res.body.email).toBe(user.email);
+    expect(res.body.email).toBe("admin@example.com");
   });
 });

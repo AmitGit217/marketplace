@@ -1,18 +1,18 @@
 import {
   Body,
   Controller,
+  ForbiddenException,
   Get,
   HttpCode,
   HttpStatus,
   Post,
-  Request,
   UseGuards,
 } from "@nestjs/common";
 
 import type { User } from "../../../generated/prisma/client";
 import { AuthGuard } from "../../guards/auth.guard";
 import { AuthService } from "./auth.service";
-import { LoginDto, RegisterDto } from "./dto";
+import { LoginDto } from "./dto";
 import { CurrentUser } from "../../decorators/CurrentUser";
 
 @Controller("auth")
@@ -20,8 +20,10 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post("register")
-  register(@Body() userData: RegisterDto) {
-    return this.authService.registerUser(userData);
+  register() {
+    throw new ForbiddenException(
+      "Public registration is disabled. Ask an administrator to create your account.",
+    );
   }
 
   @HttpCode(HttpStatus.OK)
@@ -30,9 +32,9 @@ export class AuthController {
     return this.authService.loginUser(credentials);
   }
 
-    @Get("me")
-    @UseGuards(AuthGuard)
-    getProfile(@CurrentUser() user: User) {
+  @Get("me")
+  @UseGuards(AuthGuard)
+  getProfile(@CurrentUser() user: User) {
     return user;
-    }
+  }
 }

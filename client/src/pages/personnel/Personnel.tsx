@@ -11,6 +11,7 @@ import {
 import type { User } from "@/types/user";
 import { usersApi } from "@/api/users";
 import { useAuth } from "@/context/authContext";
+import { ROUTES } from "@/utils/consts";
 
 const personnelColumns: TableColumn<User>[] = [
   {
@@ -124,7 +125,7 @@ export default function Personnel() {
       <Flex justify="flex-end">
         <Button
           onClick={() =>
-            navigate("/personnel/create")
+            navigate(ROUTES.personnelNew)
           }
         >
           <LuPlus />
